@@ -11,6 +11,7 @@
 		"sources": "https://github.com/Velcheor137/crowd-render",
 		"issues": "https://github.com/Velcheor137/crowd-render/issues"
 	},
+	"license": "MIT",
 	"environment": "client",
 	"entrypoints": {
 		"client": [
