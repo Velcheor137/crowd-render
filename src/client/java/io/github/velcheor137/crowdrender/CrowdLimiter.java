@@ -7,15 +7,17 @@ import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
  */
 public final class CrowdLimiter {
 	private final Object2IntOpenHashMap<Cell> drawn = new Object2IntOpenHashMap<>();
+	private int minMobs;
 	private boolean active;
 	private int seen;
 	private int hidden;
 	private int lastSeen;
 	private int lastHidden;
 
-	/** Решение принимается по прошлому кадру. Порог выключения ниже на 20%, чтобы режим не мигал на границе. */
+	/** Порог выключения ниже на 20%, чтобы режим не мигал на границе. */
 	public void beginFrame(int minMobs) {
-		this.active = this.seen >= (this.active ? minMobs - minMobs / 5 : minMobs);
+		this.minMobs = minMobs;
+		this.active = this.active && this.seen >= minMobs - minMobs / 5;
 		this.lastSeen = this.seen;
 		this.lastHidden = this.hidden;
 		this.seen = 0;
@@ -27,7 +29,12 @@ public final class CrowdLimiter {
 	public boolean shouldDraw(Object type, int x, int y, int z, float width, int maxPerBlock) {
 		this.seen++;
 
-		if (!this.active || this.drawn.addTo(new Cell(type, x, y, z, width), 1) < maxPerBlock) {
+		// Включаемся прямо посреди кадра: иначе при повороте к толпе первый кадр рисовал бы её целиком.
+		if (this.seen >= this.minMobs) {
+			this.active = true;
+		}
+
+		if (this.drawn.addTo(new Cell(type, x, y, z, width), 1) < maxPerBlock || !this.active) {
 			return true;
 		}
 

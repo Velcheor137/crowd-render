@@ -13,6 +13,8 @@ import net.minecraft.world.entity.boss.wither.WitherBoss;
 
 public final class Crowd {
 	private static final CrowdLimiter LIMITER = new CrowdLimiter();
+	/** Тени шейдеров Iris рисует отдельным проходом со своим набором видимых мобов. */
+	private static final CrowdLimiter SHADOW_LIMITER = new CrowdLimiter();
 	private static CrowdConfig config = new CrowdConfig();
 	private static boolean enabled = true;
 	private static long frameTimeMs;
@@ -38,23 +40,43 @@ public final class Crowd {
 		LIMITER.beginFrame(config.minMobs);
 	}
 
+	public static void beginShadowFrame() {
+		SHADOW_LIMITER.beginFrame(config.minMobs);
+	}
+
 	/** Вызывается только для сущностей, которые игра и другие моды уже признали видимыми. */
 	public static boolean shouldDraw(Entity entity) {
+		return shouldDraw(LIMITER, entity);
+	}
+
+	public static boolean shouldDrawShadow(Entity entity) {
+		return shouldDraw(SHADOW_LIMITER, entity);
+	}
+
+	private static boolean shouldDraw(CrowdLimiter limiter, Entity entity) {
 		if (!enabled || !(entity instanceof Mob mob) || isProtected(mob)) {
 			return true;
 		}
 
 		BlockPos pos = mob.blockPosition();
-		return LIMITER.shouldDraw(mob.getType(), pos.getX(), pos.getY(), pos.getZ(), mob.getBbWidth(), config.maxPerBlock);
+		return limiter.shouldDraw(mob.getType(), pos.getX(), pos.getY(), pos.getZ(), mob.getBbWidth(), config.maxPerBlock);
 	}
 
 	/** Для дальних мобов в толпе повторно использует состояние из прошлых кадров, обновляя только позицию. */
 	public static EntityRenderState extract(Entity entity, float partialTicks, Operation<EntityRenderState> original, Object extractor) {
-		if (!enabled || !LIMITER.isActive() || !(entity instanceof Mob mob) || isProtected(mob)) {
+		return extract(LIMITER, entity, partialTicks, original, extractor);
+	}
+
+	public static EntityRenderState extractShadow(Entity entity, float partialTicks, Operation<EntityRenderState> original, Object dispatcher) {
+		return extract(SHADOW_LIMITER, entity, partialTicks, original, dispatcher);
+	}
+
+	private static EntityRenderState extract(CrowdLimiter limiter, Entity entity, float partialTicks, Operation<EntityRenderState> original, Object extractor) {
+		if (!enabled || !limiter.isActive() || !(entity instanceof Mob mob) || isProtected(mob)) {
 			return original.call(extractor, entity, partialTicks);
 		}
 
-		double distanceSq = Minecraft.getInstance().getEntityRenderDispatcher().distanceToSqr(mob);
+		double distanceSq = Minecraft.getInstance().gameRenderer.mainCamera().position().distanceToSqr(mob.position());
 
 		if (distanceSq < Mth.square(config.simplifyDistance)) {
 			return original.call(extractor, entity, partialTicks);

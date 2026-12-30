@@ -30,12 +30,21 @@ class CrowdLimiterTest {
 	}
 
 	@Test
-	void mergesDenseCrowdFromSecondFrame() {
-		assertEquals(30, this.drawFrame(30));
+	void mergesDenseCrowdStartingFromFirstFrame() {
+		assertEquals(MIN_MOBS - 1, this.drawFrame(30));
 		assertEquals(MAX_PER_BLOCK, this.drawFrame(30));
 		this.limiter.beginFrame(MIN_MOBS);
 		assertEquals(30, this.limiter.lastSeen());
 		assertEquals(26, this.limiter.lastHidden());
+	}
+
+	@Test
+	void turningBackToCrowdDoesNotDrawItWhole() {
+		this.drawFrame(1000);
+		this.drawFrame(0);
+		this.drawFrame(0);
+		assertFalse(this.limiter.isActive());
+		assertEquals(MIN_MOBS - 1, this.drawFrame(1000));
 	}
 
 	@Test
@@ -61,7 +70,7 @@ class CrowdLimiterTest {
 		this.drawFrame(MIN_MOBS - 2);
 		this.drawFrame(MIN_MOBS - 3);
 		assertTrue(this.limiter.isActive());
-		this.drawFrame(MIN_MOBS);
+		this.drawFrame(MIN_MOBS - 1);
 		assertFalse(this.limiter.isActive());
 	}
 }

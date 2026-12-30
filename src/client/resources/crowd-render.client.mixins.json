@@ -3,6 +3,7 @@
 	"package": "io.github.velcheor137.crowdrender.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
+		"IrisShadowRendererMixin",
 		"LevelExtractorMixin",
 		"LivingEntityRendererMixin",
 		"LivingEntityRenderStateMixin",

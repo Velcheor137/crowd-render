@@ -40,6 +40,7 @@ public final class CrowdRenderClientTest implements FabricClientGameTest {
 			assertStats(context, TOTAL, TOTAL - BLOCKS * 4);
 			assertRendered(context, BLOCKS * 4 + 1);
 			context.takeScreenshot("crowd-on");
+			assertNoSpikeAfterTurn(context);
 
 			context.getInput().pressKey(InputConstants.KEY_F8);
 			context.waitTicks(5);
@@ -50,6 +51,27 @@ public final class CrowdRenderClientTest implements FabricClientGameTest {
 			context.waitTicks(5);
 			assertRendered(context, BLOCKS * 4 + 1);
 		}
+	}
+
+	/** При повороте к толпе ни один кадр не должен рисовать её целиком. */
+	private static void assertNoSpikeAfterTurn(ClientGameTestContext context) {
+		context.getInput().lookAt(180, 10);
+		context.waitTicks(10);
+		assertRendered(context, 0);
+		context.getInput().lookAt(0, 10);
+
+		for (int tick = 0; tick < 5; tick++) {
+			context.waitTick();
+			context.runOnClient(client -> {
+				int rendered = client.gameRenderer.gameRenderState().levelRenderState.lastEntityRenderStateCount;
+
+				if (rendered > BLOCKS * 4 + 1 + 60) {
+					throw new AssertionError("после поворота нарисовано %d мобов".formatted(rendered));
+				}
+			});
+		}
+
+		assertRendered(context, BLOCKS * 4 + 1);
 	}
 
 	private static void assertStats(ClientGameTestContext context, int seen, int hidden) {
