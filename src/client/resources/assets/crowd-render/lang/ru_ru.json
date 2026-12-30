@@ -1,0 +1,5 @@
+{
+	"key.crowd-render.toggle": "Включить/выключить Crowd Render",
+	"crowd-render.enabled": "Crowd Render: включён",
+	"crowd-render.disabled": "Crowd Render: выключен (было скрыто %s из %s мобов)"
+}

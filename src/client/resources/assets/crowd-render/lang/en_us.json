@@ -1,0 +1,5 @@
+{
+	"key.crowd-render.toggle": "Toggle Crowd Render",
+	"crowd-render.enabled": "Crowd Render: on",
+	"crowd-render.disabled": "Crowd Render: off (was hiding %s of %s mobs)"
+}

@@ -1,0 +1,32 @@
+{
+	"schemaVersion": 1,
+	"id": "crowd-render",
+	"version": "${version}",
+	"name": "Crowd Render",
+	"description": "Keeps FPS up when many mobs are on screen: merges dense crowds and simplifies distant mobs.",
+	"authors": [
+		"Velcheor137"
+	],
+	"contact": {
+		"sources": "https://github.com/Velcheor137/crowd-render",
+		"issues": "https://github.com/Velcheor137/crowd-render/issues"
+	},
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"io.github.velcheor137.crowdrender.CrowdRenderClient"
+		]
+	},
+	"mixins": [
+		{
+			"config": "crowd-render.client.mixins.json",
+			"environment": "client"
+		}
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

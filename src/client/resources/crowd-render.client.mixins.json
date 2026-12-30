@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "io.github.velcheor137.crowdrender.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"LevelExtractorMixin",
+		"LivingEntityRendererMixin",
+		"LivingEntityRenderStateMixin",
+		"MobMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
